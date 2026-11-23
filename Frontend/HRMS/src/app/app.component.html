@@ -1,0 +1,105 @@
+<!-- <div class="title">
+  Title : {{title}}
+</div>
+
+<div class="title">
+  Number : {{number}}
+</div>
+
+<div class="title">
+  Boolean : {{bool}}
+</div>
+
+<div class="title">
+  Array : {{arr}}
+</div> -->
+<!-- Interpolation -->
+
+<!-- structral directives : NgIF, NgFor, NgSwitch -->
+<!-- attribute directives : NgClass, NgStyle, NgModel -->
+
+<!-- <div *ngFor="let stu of studentes; index as i">
+  <span>{{i + 1}}. </span>
+  <span style="margin-right: 5px"
+    [ngClass]="{'passed': stu.mark > 50, 'failed': stu.mark <= 50}">{{stu.name}}</span>
+  <span style="margin-right: 5px"
+    [ngStyle]="{'color': stu.mark > 50 ? 'green' : 'red'}">{{stu.mark}}%</span>
+  <span *ngIf="stu.mark > 50">Passed</span>
+  <span *ngIf="stu.mark <= 50">Failed</span>
+</div>
+
+<br>
+<br>
+<br>
+<br>
+<br> -->
+
+<!-- Angular 17 -->
+<!-- Control Flow Syntax -->
+<!-- Tempalte Syntax -->
+
+<!-- @for(stu of studentes; track stu.id; let i = $index){
+<div>
+  <span>{{i + 1}}. </span>
+  <span style="margin-right: 5px" [class.passed]="stu.mark > 50" [class.failed]="stu.mark <= 50">{{stu.name}}</span>
+  <span style="margin-right: 5px" [class]="stu.mark > 50? 'passed' : 'failed'">{{stu.name}}</span>
+  <span style="margin-right: 5px" [style.color]="stu.mark > 50? 'green' : 'red'">{{stu.mark}}%</span>
+
+  @if(stu.mark > 50){
+    <span >Passed</span>
+  }
+
+  @else{
+    <span >Failed</span>
+  }
+</div>
+} -->
+
+
+
+<!-- Data Binding -->
+ <!-- Input [] ts => html -->
+<!--  Output () html(event) => ts -->
+<!-- One Way Data Binding -->
+
+<!-- <div style="margin: 40px;">
+
+  <img width="50%" height="50%" alt="random-image"
+   [src]="images[currentIndex]"> -->
+
+<!-- {{images[currentIndex]}} -->
+
+  <!-- <br>
+  <button type="button" (click)="previous()" [disabled]="currentIndex == 0">Previous</button>
+  <button type="button" (click)="next()" [disabled]="currentIndex == images.length -1" >Next</button>
+
+</div> -->
+
+
+<!-- Two Way Data Binding (input, output) -->
+ <!-- NgModel -->
+  <!-- Forms Control -->
+
+<!-- <div style="margin: 40px">
+  <input type="text" [(ngModel)]="name">
+</div>
+
+<div class="title">
+  {{name}}
+</div> -->
+
+
+<div style="margin: 40px">
+  <form [formGroup]="form">
+      <input type="text" formControlName="name">
+      <input type="text" formControlName="name">
+      <input type="text" formControlName="name">
+      <input type="text" formControlName="name">
+      <input type="text" formControlName="name">
+
+  </form>
+</div>
+
+<div class="title">
+  {{form.value.name}}
+</div>
