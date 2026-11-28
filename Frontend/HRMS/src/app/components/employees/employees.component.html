@@ -1,0 +1,110 @@
+
+<div class="container-fluid">
+
+    <div class="card">
+        <div class="card-header">
+
+            <h5>
+                <i class="bi bi-funnel-fill"></i>
+                Filter
+            </h5>
+        </div>
+        <div class="card-body">
+
+            <div class="row">
+                <!-- 12 col -->
+                <!-- <div class="col-4" style="background-color: green; height:1rem;"></div>
+                <div class="col-4" style="background-color: red; height:1rem;"></div>
+                <div class="col-4" style="background-color: blue; height:1rem;"></div>
+                <div class="col-4" style="background-color: yellow; height:1rem;"></div> -->
+
+                <div class="col-lg-4 col-md-4 col-sm-12">
+
+                    <label for="employeeName"
+                        class="form-label">Employee Name</label>
+                    <input type="text" class="form-control"
+                        id="employeeName"
+                        placeholder="Name">
+
+                </div>
+
+                <div class="col-lg-4 col-md-4 col-sm-12">
+
+                    <label for="employeePoistion"
+                        class="form-label">Employee Position</label>
+                    <input type="text" class="form-control"
+                        id="employeePoistion"
+                        placeholder="Position">
+
+                </div>
+
+                <div class="col-lg-4 col-md-4 col-sm-12">
+
+                    <label for="employeeStatus"
+                        class="form-label">Employee Status</label>
+                    <input type="text" class="form-control"
+                        id="employeeStatus"
+                        placeholder="Status">
+
+                </div>
+            </div>
+
+            <div class="mt-2 text-end">
+                <button type="button" class="btn btn-outline-secondary">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header card-table-header">
+            <h5>
+                Employees
+            </h5>
+            <div class="">
+               <button type="button" class="btn btn-outline-secondary">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Add Employee
+                </button> 
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        @for(col of employeesTableColumns; track col){
+                            <th>{{col}}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                   @for(employee of employees; track employee.id){
+                    <tr>
+                        <td>{{employee.firstName}} {{employee.lastName}}</td>
+                        <td>{{employee.positionName}}</td>
+                        <td>{{employee.birthDate | date:'dd/MM/yyyy'}}</td>
+
+                        <td>
+                            @if(employee.isActive){
+                                <span class="badge text-bg-success">Active</span>
+                            }
+                            @else{
+                                <span class="badge text-bg-danger">Inactive</span>
+                            }
+                        </td>
+
+                        <td>{{employee.email}}</td>
+                        <td>{{employee.salary | currency:'USD'}}</td>
+                        <td>{{employee.departmentName}}</td>
+                        <td>{{employee.managerName}}</td>
+                    </tr>
+                   }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
