@@ -64,11 +64,12 @@
             <h5>
                 Employees
             </h5>
-            <div class="">
-               <button type="button" class="btn btn-outline-secondary">
+            <div class>
+                <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="modal" data-bs-target="#saveEmployeeModal">
                     <i class="bi bi-person-plus-fill"></i>
                     Add Employee
-                </button> 
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -76,12 +77,12 @@
                 <thead>
                     <tr>
                         @for(col of employeesTableColumns; track col){
-                            <th>{{col}}</th>
+                        <th>{{col}}</th>
                         }
                     </tr>
                 </thead>
                 <tbody>
-                   @for(employee of employees; track employee.id){
+                    @for(employee of employees; track employee.id){
                     <tr>
                         <td>{{employee.firstName}} {{employee.lastName}}</td>
                         <td>{{employee.positionName}}</td>
@@ -89,10 +90,10 @@
 
                         <td>
                             @if(employee.isActive){
-                                <span class="badge text-bg-success">Active</span>
+                            <span class="badge text-bg-success">Active</span>
                             }
                             @else{
-                                <span class="badge text-bg-danger">Inactive</span>
+                            <span class="badge text-bg-danger">Inactive</span>
                             }
                         </td>
 
@@ -101,10 +102,157 @@
                         <td>{{employee.departmentName}}</td>
                         <td>{{employee.managerName}}</td>
                     </tr>
-                   }
+                    }
                 </tbody>
             </table>
         </div>
     </div>
 
+</div>
+
+<div class="modal modal-lg fade" id="saveEmployeeModal" tabindex="-1"
+    aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Save
+                    Employee</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="employeeForm">
+                    <div class="row align-end">
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="firstName"
+                                class="form-label">First Name</label>
+
+                            <input type="text" class="form-control"
+                                id="firstName" formControlName="firstName"
+                                placeholder="First Name">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="lastName"
+                                class="form-label">Last Name</label>
+
+                            <input type="text" class="form-control"
+                                id="lastName" formControlName="lastName"
+                                placeholder="Last Name">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="birthDate"
+                                class="form-label">BirthDate</label>
+
+                            <input type="date" class="form-control"
+                                id="birthDate" formControlName="birthDate">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="email"
+                                class="form-label">Email</label>
+
+                            <input type="email" class="form-control"
+                                id="email" formControlName="email"
+                                placeholder="Email">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="phoneNumber"
+                                class="form-label">Phone Number</label>
+
+                            <input type="text" class="form-control"
+                                id="phoneNumber" formControlName="phoneNumber"
+                                placeholder="PhoneNumber">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="salary"
+                                class="form-label">Salary</label>
+
+                            <input type="number" class="form-control"
+                                id="salary" formControlName="salary"
+                                placeholder="Salary">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="startDate"
+                                class="form-label">Start Date</label>
+
+                            <input type="date" class="form-control"
+                                id="startDate" formControlName="startDate">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="endDate"
+                                class="form-label">End Date</label>
+
+                            <input type="date" class="form-control"
+                                id="endDate" formControlName="endDate">
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="department"
+                                class="form-label">Department</label>
+
+                            <select id="department" class="form-select"
+                                formControlName="departmentId">
+                                @for(item of departments; track item.id){
+                                <option
+                                    [ngValue]="item.id">{{item.name}}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="position"
+                                class="form-label">Postion</label>
+
+                            <select id="position" class="form-select"
+                                formControlName="positionId">
+                                @for(item of positions; track item.id){
+                                <option
+                                    [ngValue]="item.id">{{item.name}}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <label for="manager"
+                                class="form-label">Manager</label>
+
+                            <select id="manager" class="form-select"
+                                formControlName="managerId">
+                                @for(item of managers; track item.id){
+                                <option
+                                    [ngValue]="item.id">{{item.name}}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-12">
+                            <div class="form-check form-switch">
+
+                                <input class="form-check-input" type="checkbox"
+                                    role="switch" id="isActive" formControlName="isActive">
+
+                                <label class="form-check-label"
+                                    for="isActive">Status</label>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal" id="closeBtn" #closeBtn>Close</button>
+                <button type="button" class="btn btn-primary" (click)="saveEmployee()" [disabled]="employeeForm.invalid">Save
+                    changes</button>
+            </div>
+        </div>
+    </div>
 </div>
