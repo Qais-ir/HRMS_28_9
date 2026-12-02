@@ -82,7 +82,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @for(employee of employees; track employee.id){
+                    @for(employee of employees | paginate: paginationConfig; track employee.id){
                     <tr>
                         <td>{{employee.firstName}} {{employee.lastName}}</td>
                         <td>{{employee.positionName}}</td>
@@ -101,10 +101,21 @@
                         <td>{{employee.salary | currency:'USD'}}</td>
                         <td>{{employee.departmentName}}</td>
                         <td>{{employee.managerName}}</td>
+                        <td>
+                            <button data-bs-toggle="modal" data-bs-target="#saveEmployeeModal"
+                             type="button" class="btn btn-outline-success" (click)="loadEmployeeForm(employee.id)">
+                                <i class="bi bi-pencil-fill"></i>
+                            </button>
+
+                            <button  type="button" class="btn btn-outline-danger ms-2" (click)="removeEmployee(employee.id)">
+                                <i class="bi bi-trash3-fill"></i>
+                            </button>
+                        </td>
                     </tr>
                     }
                 </tbody>
             </table>
+            <pagination-controls (pageChange)="changePage($event)" class="text-end mt-2"></pagination-controls>
         </div>
     </div>
 
