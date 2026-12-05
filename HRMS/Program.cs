@@ -37,6 +37,19 @@ namespace HRMS
            });
 
 
+            // CORS Configuration
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular", builder =>
+                {
+                    //builder.AllowAnyOrigin()
+                    builder.WithOrigins("http://localhost:4200")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+                });
+            });
+
+
             // Container : DI
             builder.Services.AddDbContext<HRMSContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("HRMSContext"))
@@ -55,6 +68,7 @@ namespace HRMS
             // Middlewares pipe
             app.UseHttpsRedirection();
 
+            app.UseCors("AllowAngular");
             app.UseAuthentication();
             app.UseAuthorization();
 
