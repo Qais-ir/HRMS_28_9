@@ -1,5 +1,7 @@
 ﻿using HRMS.DbContexts;
 using HRMS.Dtos.Employee;
+using HRMS.Dtos.Shared;
+using HRMS.Enums;
 using HRMS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -270,9 +272,33 @@ namespace HRMS.Controllers
                 return StatusCode(500, new Exception("An unexpected error occurred"));
             }
         }
+
+        [HttpGet("managers-list")]
+        public IActionResult ManagersList([FromQuery] long? empId)
+        {
+            try
+            {
+                var data = from emp in _dbContext.Employees
+                           from pos in _dbContext.Lookups.Where(x => x.Id == emp.PositionId)
+                           where emp.Id != empId &&
+                           pos.MajorCode == (int)LookupMajorCodes.EmployeePositions &&
+                           pos.MinorCode == (int)PositionsMinorCodes.Manager
+                           select new ListDto
+                           {
+                               Id = emp.Id,
+                               Name = emp.FirstName + " " + emp.LastName
+                           };
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new Exception("An unexpected error occurred"));
+            }
+        }
     }
 
-   
+
 
     // Request Body | Query Parameter
 

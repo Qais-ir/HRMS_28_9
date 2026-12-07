@@ -1,5 +1,6 @@
 ﻿using HRMS.DbContexts;
 using HRMS.Dtos.Departments;
+using HRMS.Dtos.Shared;
 using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -153,6 +154,25 @@ namespace HRMS.Controllers
                 _dbContext.Departments.Remove(department);
                 _dbContext.SaveChanges();
                 return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new Exception("An unexpected error occurred"));
+            }
+        }
+
+        [HttpGet("list")]
+        public IActionResult List()
+        {
+            try
+            {
+                var data = _dbContext.Departments.Select(x => new ListDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                });
+
+                return Ok(data);
             }
             catch (Exception ex)
             {

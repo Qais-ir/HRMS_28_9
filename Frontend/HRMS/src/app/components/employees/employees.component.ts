@@ -6,6 +6,10 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { ConfirmationDialogComponent } from '../../shared-components/confirmation-dialog/confirmation-dialog.component';
 import { Employee } from '../../interfaces/employee.interface';
 import { EmployeesService } from '../../services/employees.service';
+import { List } from '../../interfaces/list.interface';
+import { DepartmentsService } from '../../services/departments.service';
+import { LookupsService } from '../../services/lookups.service';
+import { LookupMajorCodes } from '../../enums/lookup.enums';
 @Component({
   imports: [CommonModule, ReactiveFormsModule, NgxPaginationModule, ConfirmationDialogComponent],
   providers: [DatePipe],
@@ -17,6 +21,8 @@ export class EmployeesComponent {
 
   constructor(private _datePipe: DatePipe,
     private _employeesService : EmployeesService,
+    private _departmentsService: DepartmentsService,
+    private _lookupsService : LookupsService,
     private _cdr: ChangeDetectorRef
   ) {
 
@@ -64,24 +70,86 @@ export class EmployeesComponent {
   });
 
 
-  departments = [
-    { id: null, name: "Select Department" },
-    { id: 1, name: "IT" },
-    { id: 2, name: "HR" },
-  ];
+  departments : List[] = [];
 
-  positions = [
-    { id: null, name: "Select Position" },
-    { id: 1, name: "Developer" },
-    { id: 2, name: "HR" },
-    { id: 3, name: "Manager" },
-  ];
+  positions : List[] = [];
 
-  managers = [
-    { id: null, name: "Select Manager" },
-    { id: 1, name: "Emp 1" },
-    { id: 2, name: "Emp 2" },
-  ];
+  managers : List[] = [];
+
+  loadSaveDialog(){
+    this.resetForm();
+    this.loadManagersList();
+    this.loadDepartmentsList();
+    this.loadPositionsList();
+  }
+
+  loadPositionsList(){
+    this.positions = [
+      {id : null, name: "Select Position"}
+    ];
+
+    this._lookupsService.byMajorCode(LookupMajorCodes.EmployeePositions).subscribe({
+        next: (res : any) => {
+          if(res?.length > 0){
+            res.forEach((x : any) => {
+              let position: List = {id: x.id, name: x.name};
+              this.positions.push(position);
+            });
+
+            this._cdr.markForCheck();
+          }
+        },
+        error: (err : any) => { //Failed
+          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+        }
+    })
+  }
+
+  loadDepartmentsList(){
+
+    this.departments = [
+      {id: null, name: "Select Department"}
+    ];
+
+    this._departmentsService.list().subscribe({
+        next: (res : any) => {
+          if(res?.length > 0){
+            res.forEach((x : any) => {
+              let department: List = {id: x.id, name: x.name};
+              this.departments.push(department);
+            });
+
+            this._cdr.markForCheck();
+          }
+        },
+        error: (err : any) => { //Failed
+          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+        }
+    })
+  }
+
+  loadManagersList(empId?: number){
+
+    this.managers = [
+      {id: null, name: "Select Manager"}
+    ];
+
+    this._employeesService.managersList(empId).subscribe({
+        next: (res : any) => {
+          if(res?.length > 0){
+            res.forEach((x : any) => {
+              let manager: List = {id: x.id, name: x.name};
+              this.managers.push(manager);
+            });
+
+            this._cdr.markForCheck();
+          }
+        },
+        error: (err : any) => { //Failed
+          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+        }
+    })
+  }
 
   loadEmployees(){
     this.employees = [];
@@ -129,7 +197,7 @@ export class EmployeesComponent {
 
     if (!this.employeeForm.value.id) { // Add Employee
       let emp: Employee = {
-        id: (this.employees[this.employees.length - 1]?.id ?? 0) + 1,
+        id: 0, //(this.employees[this.employees.length - 1]?.id ?? 0) + 1,
         firstName: this.employeeForm.value.firstName,
         lastName: this.employeeForm.value.lastName,
         email: this.employeeForm.value.email,
@@ -139,17 +207,23 @@ export class EmployeesComponent {
         startDate: this.employeeForm.value.startDate,
         endDate: this.employeeForm.value.endDate,
         departmentId: this.employeeForm.value.departmentId,
-        departmentName: this.departments.find(x => x.id == this.employeeForm.value.departmentId)?.name,
         managerId: this.employeeForm.value.managerId,
-        managerName: this.managers.find(x => x.id == this.employeeForm.value.managerId)?.name,
         positionId: this.employeeForm.value.positionId,
-        positionName: this.positions.find(x => x.id == this.employeeForm.value.positionId)?.name ?? '',
         isActive: this.employeeForm.value.isActive
       };
 
-      this.employees.push(emp);
-      this.closeBtn?.nativeElement.click();
-      this.resetForm();
+      this._employeesService.create(emp).subscribe({
+        next: (res : any) => {
+
+          this.loadEmployees();
+          this.closeBtn?.nativeElement.click();
+          this.resetForm();
+        },
+        error: (err : any) => { //Failed
+          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+        }
+      })
+
     }
     else { // Update Employee
 
