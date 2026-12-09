@@ -20,24 +20,25 @@ import { LookupMajorCodes } from '../../enums/lookup.enums';
 export class EmployeesComponent {
 
   constructor(private _datePipe: DatePipe,
-    private _employeesService : EmployeesService,
+    private _employeesService: EmployeesService,
     private _departmentsService: DepartmentsService,
-    private _lookupsService : LookupsService,
+    private _lookupsService: LookupsService,
     private _cdr: ChangeDetectorRef
   ) {
-
+    this.loadPositionsList();
+    this.loadEmployees();
   }
 
   // document.getElementById('closeBtn') | JS
   @ViewChild('closeBtn') closeBtn: ElementRef | undefined;
 
-  showConfirmDialog : boolean = false;
+  showConfirmDialog: boolean = false;
   employeeIdToBeDeleted: number | null = null;
 
   deleteDialogTitle: string = "Employee Delete Confirmation";
   deleteDialogBody: string = "Are you sure you want to delete this employee?";
 
-  paginationConfig = { itemsPerPage: 5, currentPage: 1};
+  paginationConfig = { itemsPerPage: 5, currentPage: 1 };
 
   employeesTableColumns: string[] = [
     "Name",
@@ -69,97 +70,116 @@ export class EmployeesComponent {
     isActive: new FormControl(false, [Validators.required]),
   });
 
+  searchEmployeeForm: FormGroup = new FormGroup({
+    name: new FormControl(null),
+    positionId: new FormControl(null),
+    isActive: new FormControl(null),
+  })
 
-  departments : List[] = [];
 
-  positions : List[] = [];
+  departments: List[] = [];
 
-  managers : List[] = [];
+  positions: List[] = [];
 
-  loadSaveDialog(){
+  managers: List[] = [];
+
+  employeeStatus = [
+    {value: null, name: "Select Status"},
+    {value: true, name: "Active"},
+    {value: false, name: "Inactive"}
+  ]
+
+  loadSaveDialog(empId?: number) {
     this.resetForm();
-    this.loadManagersList();
+    this.loadManagersList(empId);
     this.loadDepartmentsList();
     this.loadPositionsList();
   }
 
-  loadPositionsList(){
+  loadPositionsList() {
     this.positions = [
-      {id : null, name: "Select Position"}
+      { id: null, name: "Select Position" }
     ];
 
     this._lookupsService.byMajorCode(LookupMajorCodes.EmployeePositions).subscribe({
-        next: (res : any) => {
-          if(res?.length > 0){
-            res.forEach((x : any) => {
-              let position: List = {id: x.id, name: x.name};
-              this.positions.push(position);
-            });
+      next: (res: any) => {
+        if (res?.length > 0) {
+          res.forEach((x: any) => {
+            let position: List = { id: x.id, name: x.name };
+            this.positions.push(position);
+          });
 
-            this._cdr.markForCheck();
-          }
-        },
-        error: (err : any) => { //Failed
-          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+          this._cdr.markForCheck();
         }
+      },
+      error: (err: any) => { //Failed
+        alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+      }
     })
   }
 
-  loadDepartmentsList(){
+  loadDepartmentsList() {
 
     this.departments = [
-      {id: null, name: "Select Department"}
+      { id: null, name: "Select Department" }
     ];
 
     this._departmentsService.list().subscribe({
-        next: (res : any) => {
-          if(res?.length > 0){
-            res.forEach((x : any) => {
-              let department: List = {id: x.id, name: x.name};
-              this.departments.push(department);
-            });
+      next: (res: any) => {
+        if (res?.length > 0) {
+          res.forEach((x: any) => {
+            let department: List = { id: x.id, name: x.name };
+            this.departments.push(department);
+          });
 
-            this._cdr.markForCheck();
-          }
-        },
-        error: (err : any) => { //Failed
-          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+          this._cdr.markForCheck();
         }
+      },
+      error: (err: any) => { //Failed
+        alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+      }
     })
   }
 
-  loadManagersList(empId?: number){
+  loadManagersList(empId?: number) {
 
     this.managers = [
-      {id: null, name: "Select Manager"}
+      { id: null, name: "Select Manager" }
     ];
 
     this._employeesService.managersList(empId).subscribe({
-        next: (res : any) => {
-          if(res?.length > 0){
-            res.forEach((x : any) => {
-              let manager: List = {id: x.id, name: x.name};
-              this.managers.push(manager);
-            });
+      next: (res: any) => {
+        if (res?.length > 0) {
+          res.forEach((x: any) => {
+            let manager: List = { id: x.id, name: x.name };
+            this.managers.push(manager);
+          });
 
-            this._cdr.markForCheck();
-          }
-        },
-        error: (err : any) => { //Failed
-          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+          this._cdr.markForCheck();
         }
+      },
+      error: (err: any) => { //Failed
+        alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+      }
     })
   }
 
-  loadEmployees(){
+  loadEmployees() {
     this.employees = [];
-    this._employeesService.getByCriteria().subscribe(
-      {
-        next: (res : any) => { //Successful
-          if(res?.length > 0){
 
-            res.forEach((x : any) => {
-              let employee : Employee = {
+    let searchObj = {
+      name: this.searchEmployeeForm.value.name,
+      positionId: this.searchEmployeeForm.value.positionId,
+      isActive: this.searchEmployeeForm.value.isActive,
+    };
+
+    this._employeesService.getByCriteria(searchObj).subscribe(
+      {
+        next: (res: any) => { //Successful
+          if (res?.length > 0) {
+
+            res.forEach((x: any) => {
+              let employee: Employee = {
                 id: x.id,
                 firstName: x.firstName,
                 lastName: x.lastName,
@@ -185,7 +205,7 @@ export class EmployeesComponent {
             this._cdr.markForCheck();
           }
         },
-        error: (err : any) => { //Failed
+        error: (err: any) => { //Failed
 
           alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
         }
@@ -195,58 +215,48 @@ export class EmployeesComponent {
 
   saveEmployee() {
 
-    if (!this.employeeForm.value.id) { // Add Employee
-      let emp: Employee = {
-        id: 0, //(this.employees[this.employees.length - 1]?.id ?? 0) + 1,
-        firstName: this.employeeForm.value.firstName,
-        lastName: this.employeeForm.value.lastName,
-        email: this.employeeForm.value.email,
-        birthDate: this.employeeForm.value.birthDate,
-        salary: this.employeeForm.value.salary,
-        phoneNumber: this.employeeForm.value.phoneNumber,
-        startDate: this.employeeForm.value.startDate,
-        endDate: this.employeeForm.value.endDate,
-        departmentId: this.employeeForm.value.departmentId,
-        managerId: this.employeeForm.value.managerId,
-        positionId: this.employeeForm.value.positionId,
-        isActive: this.employeeForm.value.isActive
-      };
+    let emp: Employee = {
+      id: this.employeeForm.value.id ?? 0, //(this.employees[this.employees.length - 1]?.id ?? 0) + 1,
+      firstName: this.employeeForm.value.firstName,
+      lastName: this.employeeForm.value.lastName,
+      email: this.employeeForm.value.email,
+      birthDate: this.employeeForm.value.birthDate,
+      salary: this.employeeForm.value.salary,
+      phoneNumber: this.employeeForm.value.phoneNumber,
+      startDate: this.employeeForm.value.startDate,
+      endDate: this.employeeForm.value.endDate,
+      departmentId: this.employeeForm.value.departmentId,
+      managerId: this.employeeForm.value.managerId,
+      positionId: this.employeeForm.value.positionId,
+      isActive: this.employeeForm.value.isActive
+    };
 
+    if (!this.employeeForm.value.id) { // Add Employee
       this._employeesService.create(emp).subscribe({
-        next: (res : any) => {
+        next: (res: any) => {
 
           this.loadEmployees();
           this.closeBtn?.nativeElement.click();
           this.resetForm();
         },
-        error: (err : any) => { //Failed
+        error: (err: any) => { //Failed
           alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
         }
       })
 
     }
     else { // Update Employee
+      this._employeesService.update(emp).subscribe({
+        next: (res: any) => {
 
-      let index = this.employees.findIndex(x => x.id == this.employeeForm.value.id);
-
-      this.employees[index].firstName = this.employeeForm.value.firstName;
-      this.employees[index].lastName = this.employeeForm.value.lastName;
-      this.employees[index].email = this.employeeForm.value.email;
-      this.employees[index].birthDate = this.employeeForm.value.birthDate;
-      this.employees[index].salary = this.employeeForm.value.salary;
-      this.employees[index].phoneNumber = this.employeeForm.value.phoneNumber;
-      this.employees[index].startDate = this.employeeForm.value.startDate;
-      this.employees[index].endDate = this.employeeForm.value.endDate;
-      this.employees[index].departmentId = this.employeeForm.value.departmentId;
-      this.employees[index].departmentName = this.departments.find(x => x.id == this.employeeForm.value.departmentId)?.name;
-      this.employees[index].managerId = this.employeeForm.value.managerId;
-      this.employees[index].managerName = this.managers.find(x => x.id == this.employeeForm.value.managerId)?.name;
-      this.employees[index].positionId = this.employeeForm.value.positionId;
-      this.employees[index].positionName = this.positions.find(x => x.id == this.employeeForm.value.positionId)?.name ?? '';
-      this.employees[index].isActive = this.employeeForm.value.isActive;
-
-      this.closeBtn?.nativeElement.click();
-      this.resetForm();
+          this.loadEmployees();
+          this.closeBtn?.nativeElement.click();
+          this.resetForm();
+        },
+        error: (err: any) => { //Failed
+          alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+        }
+      })
     }
 
   }
@@ -258,53 +268,63 @@ export class EmployeesComponent {
   }
 
   loadEmployeeForm(id: number) {
+    this.loadSaveDialog(id);
 
-    let employee = this.employees.find(x => x.id == id);
+    this._employeesService.getById(id).subscribe({
+      next: (employee: any) => {
+        if (employee) {
+          this.employeeForm.patchValue({
+            id: employee.id,
+            firstName: employee.firstName,
+            lastName: employee.lastName,
+            email: employee.email,
+            birthDate: this._datePipe.transform(employee.birthDate, 'yyyy-MM-dd'), // yyyy-MM-dd
+            salary: employee.salary,
+            isActive: employee.isActive,
+            startDate: this._datePipe.transform(employee.startDate, 'yyyy-MM-dd'),
+            endDate: this._datePipe.transform(employee.endDate, 'yyyy-MM-dd'),
+            positionId: employee.positionId,
+            departmentId: employee.departmentId,
+            managerId: employee.managerId,
+            phoneNumber: employee.phoneNumber,
+          })
+        }
+      },
+      error: (err: any) => { //Failed
+        alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+      }
+    })
 
-    if (employee) {
+  }
 
-      this.employeeForm.patchValue({
-        id: employee.id,
-        firstName: employee.firstName,
-        lastName: employee.lastName,
-        email: employee.email,
-        birthDate: this._datePipe.transform(employee.birthDate, 'yyyy-MM-dd'), // yyyy-MM-dd
-        salary: employee.salary,
-        isActive: employee.isActive,
-        startDate: this._datePipe.transform(employee.startDate, 'yyyy-MM-dd'),
-        endDate: this._datePipe.transform(employee.endDate, 'yyyy-MM-dd'),
-        positionId: employee.positionId,
-        departmentId: employee.departmentId,
-        managerId: employee.managerId,
-        phoneNumber: employee.phoneNumber,
+  removeEmployee() {
 
-
-      })
+    if(!this.employeeIdToBeDeleted){
+      return;
     }
 
+    this._employeesService.delete(this.employeeIdToBeDeleted).subscribe({
+      next : res => {
+        this.loadEmployees();
+      },
+      error: (err: any) => { //Failed
+        alert(err.error?.message ?? err.error ?? err.message ?? "Unexpected Http Error")
+      }
+    })
   }
 
-  removeEmployee(){
-
-    //this.employees = this.employees.filter(x => x.id != id);
-
-    // splice
-    let index = this.employees.findIndex(x => x.id == this.employeeIdToBeDeleted);
-    this.employees.splice(index, 1)
-  }
-
-  displayConfirmDialog(id: number){
+  displayConfirmDialog(id: number) {
     this.employeeIdToBeDeleted = id;
     this.showConfirmDialog = true;
   }
 
-  changePage(pageNumber : number){
+  changePage(pageNumber: number) {
     this.paginationConfig.currentPage = pageNumber;
 
   }
 
-  confirmEmployeeDelete(isConfirmed: boolean){
-    if(isConfirmed){
+  confirmEmployeeDelete(isConfirmed: boolean) {
+    if (isConfirmed) {
       this.removeEmployee();
     }
 

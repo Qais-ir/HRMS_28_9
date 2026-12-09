@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { EmployeesComponent } from './components/employees/employees.component';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 // Decorator
 @Component({
   selector: 'app-root',
   // componet, directives, module, pipe
-  imports: [EmployeesComponent],
+  imports: [ RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

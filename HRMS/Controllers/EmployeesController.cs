@@ -90,27 +90,13 @@ namespace HRMS.Controllers
 
             try
             {
-                //  var data = _dbContext.Employees.Join(
-                //    _dbContext.Departments,
-                //    employee => employee.DepartmentId,
-                //    department => department.Id,
-                //    (employee, department) => new EmployeeDto
-                //    {
-                //        Id = employee.Id,
-                //        FullName = employee.FirstName + " " + employee.LastName,
-                //        Position = employee.Position,
-                //        BirthDate = employee.BirthDate,
-                //        StartDate = employee.StartDate,
-                //        EndDate = employee.EndDate,
-                //        DepartmentId = employee.DepartmentId,
-                //        DepartmentName = department.Name,
-                //    }
-                //).FirstOrDefault(x => x.Id == id);
 
                 var data = _dbContext.Employees.Select(x => new EmployeeDto
                 {
                     Id = x.Id,
                     FullName = x.FirstName + " " + x.LastName,
+                    FirstName = x.FirstName,
+                    LastName = x.LastName,
                     PositionId = x.PositionId,
                     PositionName = x.Lookups.Name,
                     BirthDate = x.BirthDate,
@@ -120,7 +106,10 @@ namespace HRMS.Controllers
                     DepartmentId = x.DepartmentId,
                     DepartmentName = x.Department.Name,
                     ManagerId = x.ManagerId,
-                    ManagerName = x.Manager.FirstName + " " + x.Manager.LastName
+                    ManagerName = x.Manager.FirstName + " " + x.Manager.LastName,
+                    IsActive = x.IsActive,
+                    PhoneNumber = x.PhoneNumber,
+                    Email = x.Email
                 }).FirstOrDefault(x => x.Id == id);
 
                 //var data = _dbContext.Employees.Include(x => x.Department).Include(x => x.Manager).FirstOrDefault(x => x.Id == id);

@@ -15,11 +15,11 @@ export class EmployeesService {
     private _http = inject(HttpClient); // new HttpClient()
     private apiUrl = "https://localhost:7203/api/Employees";
 
-    getByCriteria(){
+    getByCriteria(seachObj: any){
         let params = new HttpParams();
-        params = params.set("PositionId", "");
-        params = params.set("Name", "");
-        params = params.set("IsActive", "");
+        params = params.set("PositionId",seachObj.positionId ?? "");
+        params = params.set("Name", seachObj.name ?? "");
+        params = params.set("IsActive", seachObj.isActive ?? "");
 
         return this._http.get(this.apiUrl, {params});
     }
@@ -35,5 +35,17 @@ export class EmployeesService {
     create(employee: Employee){
 
         return this._http.post(this.apiUrl, employee);
+    }
+
+    getById(id: number){
+        return this._http.get(this.apiUrl + `/${id}` );
+    }
+
+    update(employee: Employee){
+        return this._http.put(this.apiUrl + `/${employee.id}`, employee)
+    }
+
+    delete(id: number){
+        return this._http.delete(this.apiUrl + `/${id}` );
     }
 }
