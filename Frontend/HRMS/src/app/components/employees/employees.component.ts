@@ -25,10 +25,18 @@ export class EmployeesComponent {
     private _lookupsService: LookupsService,
     private _cdr: ChangeDetectorRef
   ) {
-    this.loadPositionsList();
-    this.loadEmployees();
+
   }
 
+  ngOnInit(){
+    this.loadPositionsList();
+    this.loadEmployees();
+    this.checkRole();
+  }
+
+  // ngOnDestroy(){
+  //   debugger;
+  // }
   // document.getElementById('closeBtn') | JS
   @ViewChild('closeBtn') closeBtn: ElementRef | undefined;
 
@@ -39,6 +47,8 @@ export class EmployeesComponent {
   deleteDialogBody: string = "Are you sure you want to delete this employee?";
 
   paginationConfig = { itemsPerPage: 5, currentPage: 1 };
+
+  actionButtonsDisabled: boolean = false;
 
   employeesTableColumns: string[] = [
     "Name",
@@ -88,6 +98,14 @@ export class EmployeesComponent {
     {value: true, name: "Active"},
     {value: false, name: "Inactive"}
   ]
+
+  checkRole(){
+    let role = localStorage.getItem('role');
+
+    if(role?.toUpperCase() !== 'ADMIN' && role?.toUpperCase() !== 'HR'){
+      this.actionButtonsDisabled = true;
+    }
+  }
 
   loadSaveDialog(empId?: number) {
     this.resetForm();
@@ -316,6 +334,12 @@ export class EmployeesComponent {
   displayConfirmDialog(id: number) {
     this.employeeIdToBeDeleted = id;
     this.showConfirmDialog = true;
+
+    // setTimeout(() => {
+    //   this.deleteDialogTitle = "Changed After 5 Seconds"
+
+    //   this._cdr.detectChanges();
+    // }, 10000)
   }
 
   changePage(pageNumber: number) {

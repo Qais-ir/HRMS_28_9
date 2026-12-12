@@ -2,11 +2,13 @@
 using HRMS.Dtos.Departments;
 using HRMS.Dtos.Shared;
 using HRMS.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRMS.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class DepartmentsController : ControllerBase
@@ -75,6 +77,7 @@ namespace HRMS.Controllers
 
         }
 
+        [Authorize(Roles = "HR,Admin")]
         [HttpPost]
         public IActionResult Create([FromBody] SaveDepartmentDto departmentDto)
         {
@@ -100,6 +103,7 @@ namespace HRMS.Controllers
             }
         }
 
+        [Authorize(Roles = "HR,Admin")]
         [HttpPut("{id:long}")]
         public IActionResult Update(long id, [FromBody] SaveDepartmentDto departmentDto)
         {
@@ -133,6 +137,7 @@ namespace HRMS.Controllers
             }
         }
 
+        [Authorize(Roles = "HR,Admin")]
         [HttpDelete("{id:long}")]
         public IActionResult Delete(long id)
         {

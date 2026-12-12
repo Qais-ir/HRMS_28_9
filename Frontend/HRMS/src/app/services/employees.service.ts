@@ -1,5 +1,5 @@
 import { inject, Injectable, Service } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Employee } from '../interfaces/employee.interface';
 
 @Service()
@@ -16,6 +16,10 @@ export class EmployeesService {
     private apiUrl = "https://localhost:7203/api/Employees";
 
     getByCriteria(seachObj: any){
+
+        // let token = localStorage.getItem('token');
+        // let headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
         let params = new HttpParams();
         params = params.set("PositionId",seachObj.positionId ?? "");
         params = params.set("Name", seachObj.name ?? "");

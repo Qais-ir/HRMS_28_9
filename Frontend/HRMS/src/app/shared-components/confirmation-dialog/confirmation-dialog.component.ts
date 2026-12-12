@@ -11,6 +11,11 @@ export class ConfirmationDialogComponent {
   @Input() title: string = "";
   @Input() body: string = "";
 
+
+  // ngOnChanges(cahanges : any){
+  //   debugger;
+  // }
+
   @Output() confirm = new EventEmitter<boolean>();
 
 

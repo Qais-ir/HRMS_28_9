@@ -12,7 +12,7 @@ using System.Security.Claims;
 namespace HRMS.Controllers
 {
     // Data Annotations => Class, Methods, Properties, Parameters
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")] // api/Employees
     [ApiController]
     public class EmployeesController : ControllerBase
@@ -70,10 +70,10 @@ namespace HRMS.Controllers
                                Email = emp.Email,
                            };
 
-                //if (role?.ToUpper() != "ADMIN" && role?.ToUpper() != "HR")
-                //{
-                //    data = data.Where(x => x.UserId == long.Parse(userId));
-                //}
+                if (role?.ToUpper() != "ADMIN" && role?.ToUpper() != "HR")
+                {
+                    data = data.Where(x => x.UserId == long.Parse(userId));
+                }
 
                 return Ok(data);
             }
@@ -133,7 +133,7 @@ namespace HRMS.Controllers
         // Projection => Select
         // Lazy Loading ??
 
-       // [Authorize(Roles = "HR,Admin")]
+        [Authorize(Roles = "HR,Admin")]
         [HttpPost]
         public IActionResult Create([FromBody] SaveEmployeeDto employeeDto)
         {
@@ -192,7 +192,7 @@ namespace HRMS.Controllers
 
         }
 
-        //[Authorize(Roles = "HR,Admin")]
+        [Authorize(Roles = "HR,Admin")]
         [HttpPut("{id:long}")]
         //[HttpPatch]
         public IActionResult Update(long id, SaveEmployeeDto employeeDto)
@@ -239,7 +239,7 @@ namespace HRMS.Controllers
            
         }
 
-        //[Authorize(Roles = "HR,Admin")]
+        [Authorize(Roles = "HR,Admin")]
         [HttpDelete("{id:long}")]
         public IActionResult Delete(long id)
         {

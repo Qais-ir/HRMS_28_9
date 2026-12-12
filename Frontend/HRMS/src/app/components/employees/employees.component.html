@@ -79,7 +79,7 @@
             <div class>
                 <button type="button" class="btn btn-outline-secondary"
                     data-bs-toggle="modal" data-bs-target="#saveEmployeeModal"
-                    (click)="loadSaveDialog()">
+                    (click)="loadSaveDialog()" [disabled]="actionButtonsDisabled">
                     <i class="bi bi-person-plus-fill"></i>
                     Add Employee
                 </button>
@@ -119,13 +119,13 @@
                             <button data-bs-toggle="modal"
                                 data-bs-target="#saveEmployeeModal"
                                 type="button" class="btn btn-outline-success"
-                                (click)="loadEmployeeForm(employee.id)">
+                                (click)="loadEmployeeForm(employee.id)" [disabled]="actionButtonsDisabled">
                                 <i class="bi bi-pencil-fill"></i>
                             </button>
 
                             <button type="button"
                                 class="btn btn-outline-danger ms-2"
-                                (click)="displayConfirmDialog(employee.id)">
+                                (click)="displayConfirmDialog(employee.id)" [disabled]="actionButtonsDisabled">
                                 <i class="bi bi-trash3-fill"></i>
                             </button>
                         </td>

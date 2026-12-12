@@ -46,8 +46,9 @@ namespace HRMS.Controllers
             return Ok(token);
         }
 
-        private string GenerateJwtToken(User user)
+        private TokenDto GenerateJwtToken(User user)
         {
+            string role;
             // Claims
             var claims = new List<Claim>();
             claims.Add(new Claim(ClaimTypes.NameIdentifier , user.Id.ToString()));
@@ -57,11 +58,13 @@ namespace HRMS.Controllers
             if (user.IsAdmin)
             {
                 claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+                role = "Admin";
             }
             else
             {
                 var employee = _dbContext.Employees.Include(x => x.Lookups).FirstOrDefault(x => x.UserId == user.Id);
                 claims.Add(new Claim(ClaimTypes.Role, employee.Lookups.Name));
+                role = employee.Lookups.Name;
             }
 
 
@@ -81,7 +84,7 @@ namespace HRMS.Controllers
 
             var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.WriteToken(tokenSettings);
-            return token;
+            return new TokenDto { Token = token, Role = role};
         }
     }
 }
